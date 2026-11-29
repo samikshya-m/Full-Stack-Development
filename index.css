@@ -24,7 +24,7 @@ header {
   padding: 1rem 5%;
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 100;    /*what does this do*/
 }
 
 nav {
@@ -93,7 +93,6 @@ nav {
   background-color: #600000;
 }
 
-/* Hero Section (Flexbox) */
 .hero {
   display: flex;
   justify-content: space-between;
@@ -126,7 +125,7 @@ nav {
 }
 
 .hero-figure {
-  flex: 1;
+  flex: 1;      /* what does this do*/
   text-align: center;
 }
 
@@ -147,7 +146,7 @@ figcaption {
   grid-template-columns: 3fr 1fr;
   gap: 2rem;
   max-width: 1200px;
-  margin: 0 auto 3rem auto;
+  margin: 0 auto 3rem auto;   ask
   padding: 0 5%;
 }
 
@@ -220,7 +219,7 @@ figcaption {
   text-decoration: underline;
 }
 
-/* Study Materials (Flexbox) */
+
 .materials-flex {
   display: flex;
   gap: 1.5rem;
@@ -244,7 +243,6 @@ figcaption {
   text-decoration: none;
 }
 
-/* Multimedia Tutorials (CSS Grid) */
 .media-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -273,7 +271,6 @@ audio {
   margin-top: 1rem;
 }
 
-/* Sidebar */
 aside {
   display: flex;
   flex-direction: column;
@@ -317,7 +314,7 @@ aside {
   color: #8b0000;
 }
 
-/* Footer (CSS Grid) */
+
 footer {
   background-color: #222222;
   color: #eeeeee;

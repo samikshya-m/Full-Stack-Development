@@ -1,6 +1,5 @@
 <?php
-
-	
+	require_once "functions.php";
 
 	$modules = [
 		["title" => "Web Technologies",
@@ -38,6 +37,11 @@
 		]
 	];
 
+	$beginnerModules = getCoursesByLevel($modules, "Beginner");
+	$moduleSummaries = getCourseSummaries($modules);
+	$totalWeeks = getTotalWeeks($modules);
+
+
 ?>
 
 <!DOCTYPE html>
@@ -49,7 +53,6 @@
 	<link rel="stylesheet" href="index.css">
 </head>
 <body>
-	
 
 	<header>
 		<nav>
@@ -99,6 +102,35 @@
 	 				<?php endforeach; ?>
 	 				
 				</div>
+			</section>
+
+			<section class="content-section">
+				<h2>Beginner Modules</h2>
+				<div class="card-grid">
+					<?php foreach ($beginnerModules as $module): ?>
+						<article class="card">
+							<img src="<?= $module["image"] ?>" alt="<?= $module["alt"] ?>">
+							<div class="card-body">
+								<h3><?= $module["title"] ?></h3>
+								<p><?= $module["master_at"] ?></p>
+							</div>
+						</article>
+					<?php endforeach; ?>
+				</div>
+			</section>
+
+			<section class="content-section">
+				<h2>Modules At A Glance</h2>
+				<ul>
+					<?php foreach ($moduleSummaries as $summary): ?>
+					<li><?= $summary ?></li>
+					<?php endforeach; ?>
+				</ul>
+			</section>
+
+			<section class="content-section">
+				<h2>Total Study Time</h2>
+				<p>Total study time: <?= $totalWeeks ?> weeks </p>
 			</section>
 
 			

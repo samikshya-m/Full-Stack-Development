@@ -1,17 +1,49 @@
 <?php
 require __DIR__ . '/connect.php';
 
-$stmt = $pdo->prepare(
-    'SELECT c.CourseId, c.CourseTitle, t.FirstName, t.LastName
-    FROM Course c 
-    LEFT JOIN Teacher t ON c.TeacherId = t.TeacherId
-    ORDER BY c.CourseId DESC'
-);
+$search = trim($_GET['q'] ?? '');
+$filter = trim($_GET['filter'] ?? '');
+$page = max(1, (int) ($_GET['page'] ?? 1));
+$perPage = 10;
+
+$where = [];
+$params = [];
+
+if ($search !== '') {
+    $where[] = 'c.CourseTitle LIKE :search';
+    $params['search'] = '%' . $search . '%';
+}
+if ($filter !== '') {
+    $where[] = 'c.TeacherId = :filter';
+    $params['filter'] = $filter;
+}
+
+$whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+$fromSql = ' FROM Course c LEFT JOIN Teacher t ON c.TeacherId = t.TeacherId';
+
+$count = $pdo->prepare('SELECT COUNT(*)' . $fromSql . $whereSql);
+$count->execute($params);
+$totalRecords = (int) $count->fetchColumn();
+$totalPages = max(1, (int) ceil($totalRecords / $perPage));
+$page = min($page, $totalPages);
+$offset = ($page - 1) * $perPage;
+
+$sql = 'SELECT c.CourseId, c.CourseTitle, c.CourseImage, t.FirstName, t.LastName'
+     . $fromSql . $whereSql
+     . ' ORDER BY c.CourseId DESC LIMIT :limit OFFSET :offset';
+
+$stmt = $pdo->prepare($sql);
+foreach ($params as $key => $value) {
+    $stmt->bindValue(':' . $key, $value);
+}
+$stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
 $rows = $stmt->fetchAll();
 
+// Fetch teachers for the filter dropdown
+$teachers = $pdo->query('SELECT TeacherId, FirstName, LastName FROM Teacher ORDER BY FirstName')->fetchAll();
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -54,23 +86,57 @@ $rows = $stmt->fetchAll();
 		<main>
 			<section id="courses" class="content-section">
 				<h2>Featured Courses & Modules</h2>
+
+				<form method="get" action="index.php" style="margin-bottom: 1.5rem;">
+					<input type="search" name="q" placeholder="Search courses..." value="<?= htmlspecialchars($search) ?>">
+					<select name="filter">
+						<option value="">All Teachers</option>
+						<?php foreach ($teachers as $t): ?>
+							<option value="<?= htmlspecialchars($t['TeacherId']) ?>" <?= ($filter === (string)$t['TeacherId']) ? 'selected' : '' ?>>
+								<?= htmlspecialchars($t['FirstName'] . ' ' . $t['LastName']) ?>
+							</option>
+						<?php endforeach; ?>
+					</select>
+					<button type="submit">Search</button>
+					<a href="index.php">Reset</a>
+				</form>
+
 				<div class="card-grid">
 					<?php if (!$rows): ?>
 						<p>No records found.</p>
-					<?php endif;?>
+					<?php endif; ?>
 					<?php foreach ($rows as $row): ?>
-					    <article class="card">
-					        <div class="card-body">
-					            <h3><?= htmlspecialchars($row['CourseTitle']) ?></h3>
-						        <p>Course ID: <?= htmlspecialchars($row['CourseId']) ?></p>
+						<article class="card">
+							<?php if (!empty($row['CourseImage'])): ?>
+								<img src="uploads/<?= rawurlencode($row['CourseImage']) ?>" alt="">
+							<?php endif; ?>
+							<div class="card-body">
+								<h3><?= htmlspecialchars($row['CourseTitle']) ?></h3>
+								<p>Course ID: <?= htmlspecialchars($row['CourseId']) ?></p>
 								<p>Teacher: <?= htmlspecialchars(trim(($row['FirstName'] ?? '') . ' ' . ($row['LastName'] ?? ''))) ?></p>
 								<div class="card-actions">
-								    <a href="edit.php?id=<?= urlencode($row['CourseId']) ?>">Edit</a> |
-								    <a href="delete.php?id=<?= urlencode($row['CourseId']) ?>">Delete</a>
+									<a href="edit.php?id=<?= urlencode($row['CourseId']) ?>">Edit</a> |
+									<a href="delete.php?id=<?= urlencode($row['CourseId']) ?>">Delete</a>
 								</div>
-					        </div>
-					    </article>
+							</div>
+						</article>
 					<?php endforeach; ?>
+				</div>
+
+				<div class="pagination" style="margin-top: 1.5rem;">
+					<?php
+					for ($i = 1; $i <= $totalPages; $i++) {
+						$linkParams = ['page' => $i];
+						if ($search !== '') {
+							$linkParams['q'] = $search;
+						}
+						if ($filter !== '') {
+							$linkParams['filter'] = $filter;
+						}
+						$url = 'index.php?' . http_build_query($linkParams);
+						echo '<a href="' . htmlspecialchars($url) . '">' . $i . '</a> ';
+					}
+					?>
 				</div>
 			</section>
 		</main>
@@ -88,7 +154,7 @@ $rows = $stmt->fetchAll();
 						<p>Join us this Friday at 2:00 PM in Lecture Hall B.</p>
 					</li>
 				</ul>
-				</section>
+			</section>
 		</aside>
 	</div>
 
@@ -114,8 +180,6 @@ $rows = $stmt->fetchAll();
 		</div>
 		<p class="copyright">&copy; 2026 Edu Learn. All rights reserved.</p>
 	</footer>
-
-
 
 </body>
 </html>

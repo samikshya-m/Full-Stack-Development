@@ -7,7 +7,7 @@ if ($id === '' || mb_strlen($id) > 50) {
     exit;
 }
 
-$stmt = $pdo->prepare('SELECT CourseId, CourseTitle FROM Course WHERE CourseId = :id');
+$stmt = $pdo->prepare('SELECT CourseId, CourseTitle, CourseImage FROM Course WHERE CourseId = :id');
 $stmt->execute(['id' => $id]);
 $record = $stmt->fetch();
 
@@ -20,6 +20,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         $del = $pdo->prepare('DELETE FROM Course WHERE CourseId = :id');
         $del->execute(['id' => $id]);
+
+        if (!empty($record['CourseImage'])) {
+            $path = __DIR__ . '/uploads/' . basename($record['CourseImage']);
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+
         header('Location: index.php');
         exit;
     } catch (PDOException $e) {

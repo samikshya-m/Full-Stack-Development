@@ -4,7 +4,7 @@ require __DIR__ . '/connect.php';
 $search = trim($_GET['q'] ?? '');
 $filter = trim($_GET['filter'] ?? '');
 $page = max(1, (int) ($_GET['page'] ?? 1));
-$perPage = 10;
+$perPage = 6;
 
 $where = [];
 $params = [];
@@ -87,19 +87,20 @@ $teachers = $pdo->query('SELECT TeacherId, FirstName, LastName FROM Teacher ORDE
 			<section id="courses" class="content-section">
 				<h2>Featured Courses & Modules</h2>
 
-				<form method="get" action="index.php" style="margin-bottom: 1.5rem;">
-					<input type="search" name="q" placeholder="Search courses..." value="<?= htmlspecialchars($search) ?>">
-					<select name="filter">
-						<option value="">All Teachers</option>
-						<?php foreach ($teachers as $t): ?>
-							<option value="<?= htmlspecialchars($t['TeacherId']) ?>" <?= ($filter === (string)$t['TeacherId']) ? 'selected' : '' ?>>
-								<?= htmlspecialchars($t['FirstName'] . ' ' . $t['LastName']) ?>
-							</option>
-						<?php endforeach; ?>
-					</select>
-					<button type="submit">Search</button>
-					<a href="index.php">Reset</a>
+				<form method="get" action="index.php" class="search-form">
+				    <input type="search" name="q" placeholder="Search courses..." value="<?= htmlspecialchars($search) ?>">
+				    <select name="filter">
+				        <option value="">All Teachers</option>
+				        <?php foreach ($teachers as $t): ?>
+				            <option value="<?= htmlspecialchars($t['TeacherId']) ?>" <?= ($filter === (string)$t['TeacherId']) ? 'selected' : '' ?>>
+				                <?= htmlspecialchars($t['FirstName'] . ' ' . $t['LastName']) ?>
+				            </option>
+				        <?php endforeach; ?>
+				    </select>
+				    <button type="submit">Search</button>
+				    <a href="index.php">Reset</a>
 				</form>
+
 
 				<div class="card-grid">
 					<?php if (!$rows): ?>
@@ -123,21 +124,22 @@ $teachers = $pdo->query('SELECT TeacherId, FirstName, LastName FROM Teacher ORDE
 					<?php endforeach; ?>
 				</div>
 
-				<div class="pagination" style="margin-top: 1.5rem;">
-					<?php
-					for ($i = 1; $i <= $totalPages; $i++) {
-						$linkParams = ['page' => $i];
-						if ($search !== '') {
-							$linkParams['q'] = $search;
-						}
-						if ($filter !== '') {
-							$linkParams['filter'] = $filter;
-						}
-						$url = 'index.php?' . http_build_query($linkParams);
-						echo '<a href="' . htmlspecialchars($url) . '">' . $i . '</a> ';
-					}
-					?>
+				<div class="pagination">
+				    <?php
+				    for ($i = 1; $i <= $totalPages; $i++) {
+				        $linkParams = ['page' => $i];
+				        if ($search !== '') {
+				            $linkParams['q'] = $search;
+				        }
+				        if ($filter !== '') {
+				            $linkParams['filter'] = $filter;
+				        }
+				        $url = 'index.php?' . http_build_query($linkParams);
+				        echo '<a href="' . htmlspecialchars($url) . '">' . $i . '</a> ';
+				    }
+				    ?>
 				</div>
+
 			</section>
 		</main>
 

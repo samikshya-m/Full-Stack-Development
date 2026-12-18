@@ -77,7 +77,7 @@ $teachers = $pdo->query('SELECT TeacherId, FirstName, LastName FROM Teacher ORDE
 			<p>Access curated study materials, interactive video tutorials, and academic updates in one place.</p>
 		</div>
 		<figure class="hero-figure">
-			<img class="welcome-img" src="image/welcome.jpg" alt="The image featuring the online study">
+			<img class="welcome-img" src="uploads/head.webp" alt="The image featuring the online study">
 			<figcaption>Empowering students with open academic resources.</figcaption>
 		</figure>
 	</section>

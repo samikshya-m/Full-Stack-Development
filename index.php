@@ -1,10 +1,6 @@
 <?php
 require 'session_config.php';
-if (!isset($_SESSION['user_id'])) {
-    header('Location: login.php');
-    exit();
-}
-
+require 'auth_check.php';
 require __DIR__ . '/connect.php';
 
 $search = trim($_GET['q'] ?? '');
